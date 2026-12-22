@@ -52,7 +52,11 @@ def poll_all(podcast_id=None):
     total_new = 0
     for podcast_id, name, rss_url, category in podcasts:
         print(f"Checking {name}...")
-        feed = feedparser.parse(rss_url)
+        try:
+            feed = feedparser.parse(rss_url)
+        except Exception as exc:  # one flaky/corrupt feed must not stop the rest of the poll
+            print(f"  Could not read this feed ({type(exc).__name__}: {exc}); will retry next run")
+            continue
 
         for entry in feed.entries:
             guid = entry.get("id") or entry.get("link")
